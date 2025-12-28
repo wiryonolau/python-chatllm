@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ERP Chat LLM</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>ERP Chat LLM</h1>
+            <div class="gpu-info">GPU: {{ gpu_name }}</div>
+        </div>
+        
+        <div class="chat-container" id="chatLog">
+            <div class="message bot-message">
+                👋 Hello! I'm your ERP assistant. I can help with:
+                <ul>
+                    <li>Inventory & stock levels</li>
+                    <li>Sales orders & customers</li>
+                    <li>Purchase orders & suppliers</li>
+                    <li>Employee HR data</li>
+                    <li>Financial reports</li>
+                </ul>
+                Ask me anything ERP-related!
+            </div>
+        </div>
+        
+        <div class="input-area">
+            <input type="text" id="messageInput" 
+                   placeholder="Ask about inventory, sales, purchases, HR, finance..." 
+                   autocomplete="off">
+            <button id="sendButton">Send</button>
+        </div>
+        
+        <div class="status" id="status"></div>
+    </div>
+    
+    <script src="/static/chat.js"></script>
+</body>
+</html>

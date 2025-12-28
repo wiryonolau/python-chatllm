@@ -1,0 +1,353 @@
+# .gitignore for chatllm LLM Project
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual Environment
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# OS
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+*.log
+
+# Models - DO NOT COMMIT (Large files!)
+chatllm/models/
+models/
+*.safetensors
+*.bin
+*.pth
+*.h5
+*.ot
+*.msgpack
+
+# HuggingFace cache
+.huggingface/
+
+# Dataset/Data files
+*.csv
+*.jsonl
+*.parquet
+*.arrow
+
+# Logs
+logs/
+*.log
+log/
+
+# Temp files
+temp/
+tmp/
+*.tmp
+*.temp
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Test
+.coverage
+htmlcov/
+.pytest_cache/
+.tox/
+
+# MyPy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Pyre type checker
+.pyre/
+
+# PyCharm
+.idea/
+*.iml
+
+# VS Code
+.vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
+
+# Windows
+[Dd]esktop.ini
+$RECYCLE.BIN/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+.Spotlight-V100
+.Trashes
+
+# Linux
+*~
+
+# Project specific
+config.local.py
+*.local.yaml
+secrets.yaml
+.env
+.env.local
+.env.*.local
+
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+cover/
+
+# Translations
+*.mo
+*.pot
+
+# Flask stuff:
+instance/
+.webassets-cache
+
+# Scrapy stuff:
+.scrapy
+
+# Sphinx documentation
+docs/_build/
+
+# PyBuilder
+.pybuilder/
+target/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# IPython
+profile_default/
+ipython_config.py
+
+# pyenv
+.python-version
+
+# pipenv
+#   According to pypa/pipenv#598, it is recommended to include Pipfile.lock in version control.
+#   However, in case of collaboration, if having platform-specific dependencies or dependencies
+#   having no cross-platform support, pipenv may install dependencies that don't work, or not
+#   install all needed dependencies.
+#Pipfile.lock
+
+# poetry
+#poetry.lock
+
+# pdm
+.pdm.toml
+
+# PEP 582; used by e.g. github.com/David-OConnor/pyflow
+__pypackages__/
+
+# Celery stuff
+celerybeat-schedule
+celerybeat.pid
+
+# SageMath parsed files
+*.sage.py
+
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Spyder project settings
+.spyderproject
+.spyproject
+
+# Rope project settings
+.ropeproject
+
+# mkdocs documentation
+/site
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Pyre type checker
+.pyre/
+
+# pytype static type analyzer
+.pytype/
+
+# Cython debug symbols
+cython_debug/
+
+# C extensions
+*.so
+
+# Windows
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+*.dll
+*.exe
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Model checkpoints
+checkpoints/
+*.ckpt
+*.pt
+
+# Training logs
+runs/
+wandb/
+mlruns/
+
+# IDE - Rider
+.idea/
+*.sln.iml
+
+# IDE - VS Code
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
+
+# Local History for Visual Studio Code
+.history/
+
+# Windows Installer files
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+
+# Windows shortcuts
+*.lnk
+
+# Model files (specific to this project)
+# !!! IMPORTANT: Do not commit model files !!!
+**/models/
+**/*.safetensors
+**/*.bin
+**/*.pth
+**/*.h5
+**/*.ckpt
+**/*.pt
+
+# HuggingFace cache
+.cache/
+.huggingface/
+
+# Logs
+*.log
+logs/
+train.log
+eval.log
+
+# Temp files
+*.tmp
+*.temp
+temp/
+tmp/
+
+# Data files (if you have any)
+data/
+*.csv
+*.json
+*.jsonl
+*.parquet
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Config files (except template)
+config.yaml
+config.yml
+!config.template.yaml
+secrets.ini
+secrets.yaml
+secrets.json
+
+# Docker
+.dockerignore
+Dockerfile
+docker-compose.yml
+
+# Kubernetes
+k8s/
+*.yaml
+*.yml
+
+# Development
+.devcontainer/
+
+# Output
+output/
+results/
+
+# Testing
+.coverage
+htmlcov/
+.pytest_cache/
+.tox/
