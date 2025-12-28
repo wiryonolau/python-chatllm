@@ -1,3 +1,7 @@
+[[tool.uv.index]]
+name = "torch"
+index-url = "https://download.pytorch.org/whl/cu121"
+
 [build-system]
 requires = ["setuptools>=61", "wheel"]
 build-backend = "setuptools.build_meta"

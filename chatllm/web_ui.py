@@ -11,7 +11,7 @@ import json
 from .llm_service import get_llm_service
 from .config import Config
 
-def create_app():
+def create_app(use_cuda=False):
     app = web.Application()
     
     # Create static directory for JS/CSS
@@ -25,11 +25,18 @@ def create_app():
     # Set up static files route
     app.router.add_static('/static/', path=str(static_dir), name='static')
     
-    llm = get_llm_service()
+    llm = get_llm_service(use_cuda=use_cuda)
     
+    device_name = "CPU"
+    if use_cuda:
+        import torch
+        device_name = torch.cuda.get_device_name(0) if torch.cuda.is_available() else "CPU"
+
     @aiohttp_jinja2.template('index.html')  # index.html should be in static/
     async def home(request):
-        return {"gpu_name": Config.GPU_NAME}
+        # Hardware
+    
+        return {"device_name": device_name}
     
     async def chat(request):
         try:
@@ -47,7 +54,7 @@ def create_app():
             return web.json_response({"error": str(e)}, status=500)
     
     async def health(request):
-        return web.json_response({"status": "ok", "gpu": Config.GPU_NAME})
+        return web.json_response({"status": "ok", "device_name": device_name})
     
     # Add routes
     app.router.add_get('/', home)
@@ -56,12 +63,12 @@ def create_app():
     
     return app
 
-def run_app(host="127.0.0.1", port=8080, debug=False):
+def run_app(host="127.0.0.1", port=8080, debug=False, use_cuda=False):
     """Run the aiohttp server - to be called from __main__.py"""
     import asyncio
     from aiohttp import web
     
-    app = create_app()
+    app = create_app(use_cuda=use_cuda)
     
     async def start_server():
         runner = web.AppRunner(app)

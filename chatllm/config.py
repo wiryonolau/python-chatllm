@@ -8,10 +8,6 @@ class Config:
     MAIN_MODEL_PATH = MODELS_DIR / "phi-2"  # or "tinyllama"
     MINILM_PATH = MODELS_DIR / "minilm"
     
-    # Hardware
-    DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
-    GPU_NAME = torch.cuda.get_device_name(0) if torch.cuda.is_available() else "CPU"
-    
     # Model settings - More flexible for conversation
     MODEL_NAME = "Phi-2"
     MAX_TOKENS = 300  # Slightly longer responses

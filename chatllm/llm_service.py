@@ -25,7 +25,7 @@ class QueryResult:
     processing_time: float
     tokens_per_second: Optional[float] = None
     memory_usage_mb: Optional[float] = None
-    gpu_usage_percent: Optional[float] = None
+    usage_percent: Optional[float] = None
     error: Optional[str] = None
     
     def to_dict(self):
@@ -40,7 +40,7 @@ class QueryResult:
             "processing_time_ms": round(self.processing_time * 1000, 2),
             "tokens_per_second": round(self.tokens_per_second, 2) if self.tokens_per_second else None,
             "memory_usage_mb": round(self.memory_usage_mb, 2) if self.memory_usage_mb else None,
-            "gpu_usage_percent": round(self.gpu_usage_percent, 2) if self.gpu_usage_percent else None,
+            "usage_percent": round(self.usage_percent, 2) if self.usage_percent else None,
         }
         if self.error:
             result["error"] = self.error
@@ -49,12 +49,17 @@ class QueryResult:
 class ERPLLMService:
     """Enhanced LLM service with flexible ERP context"""
     
-    def __init__(self):
+    def __init__(self, use_cuda=False):
         print("🚀 Initializing Enhanced ERP LLM Service...")
-        
+        # Set to use Cuda if available
+        self.use_cuda = use_cuda
+
         # Initialize performance monitoring FIRST
-        
-        self.monitor = PerformanceMonitor(log_file="llm_performance_logs.jsonl")
+        self.monitor = PerformanceMonitor(log_file="llm_performance_logs.jsonl", use_cuda=use_cuda)
+
+         # Setup device FIRST (before loading models)
+        self.device = self._setup_device()
+        print(f"📱 Using device: {self.device}")
         
         # Load embedding model for filtering
         print("📊 Loading embedding model for filtering...")
@@ -72,6 +77,24 @@ class ERPLLMService:
         self.max_history = 5  # Keep last 5 exchanges
         
         print("✅ Enhanced ERP LLM Service Ready!")
+
+    def _setup_device(self):
+        if not self.use_cuda:
+            print("⚙️  Forcing CPU usage as per config")
+            return torch.device("cpu")
+        
+        if torch.cuda.is_available():
+            gpu_name = torch.cuda.get_device_name(0)
+            print(f"✅ CUDA available: {gpu_name}")
+            
+            # Check GPU memory
+            free_memory = torch.cuda.get_device_properties(0).total_memory / 1024**3
+            print(f"📊 GPU Memory: {free_memory:.1f} GB")
+            
+            return torch.device("cuda")
+        else:
+            print("⚠️  CUDA not available, falling back to CPU")
+            return torch.device("cpu")
     
     def _setup_enhanced_erp_filter(self):
         """Setup flexible ERP filtering"""
@@ -98,28 +121,53 @@ class ERPLLMService:
             )
             tokenizer.pad_token = tokenizer.eos_token
             
-            # Quantization config for RTX 4070
-            bnb_config = BitsAndBytesConfig(
-                load_in_4bit=True,
-                bnb_4bit_quant_type="nf4",
-                bnb_4bit_compute_dtype=torch.float16,
-                bnb_4bit_use_double_quant=True
-            )
+            use_quantization = self.use_cuda and torch.cuda.is_available()
+
+            if use_quantization:
+                # Quantization config for RTX 4070
+                bnb_config = BitsAndBytesConfig(
+                    load_in_4bit=True,
+                    bnb_4bit_quant_type="nf4",
+                    bnb_4bit_compute_dtype=torch.float16,
+                    bnb_4bit_use_double_quant=True
+                )
             
-            # Load model
-            model = AutoModelForCausalLM.from_pretrained(
-                str(Config.MAIN_MODEL_PATH),
-                quantization_config=bnb_config,
-                torch_dtype=torch.float16,
-                device_map="auto",
-                trust_remote_code=True,
-                low_cpu_mem_usage=True
-            )
-            
+                # Load model
+                model = AutoModelForCausalLM.from_pretrained(
+                    str(Config.MAIN_MODEL_PATH),
+                    quantization_config=bnb_config,
+                    dtype=torch.float32,
+                    device_map="auto",
+                    trust_remote_code=True,
+                    low_cpu_mem_usage=True
+                )
+            else:
+                print("🔧 Loading full precision model for CPU")
+                # Load regular model for CPU
+                model = AutoModelForCausalLM.from_pretrained(
+                    str(Config.MAIN_MODEL_PATH),
+                    dtype=torch.float32,  # Use float32 for CPU
+                    device_map=None,  # No device map for CPU
+                    trust_remote_code=True,
+                    low_cpu_mem_usage=True
+                )
+                
+                # Move to CPU explicitly
+                model = model.to("cpu")
+                model.eval()
+                
             # Warm up
             print("🔥 Warming up model...")
             warmup_text = "Hello"
-            inputs = tokenizer(warmup_text, return_tensors="pt").to("cuda")
+            inputs = tokenizer(warmup_text, return_tensors="pt")
+            
+            # Move inputs to the correct device
+            if use_quantization:
+                inputs = {k: v.to("cuda") for k, v in inputs.items()}
+            else:
+                inputs = {k: v.to("cpu") for k, v in inputs.items()}
+
+
             with torch.no_grad():
                 _ = model.generate(**inputs, max_length=20)
             
@@ -222,21 +270,26 @@ Be friendly, professional, and helpful. Use examples when appropriate.
                 max_length=2048  # Increased for context
             )
             
-            if torch.cuda.is_available():
+            # Move inputs to the correct device
+            if self.use_cuda:
                 inputs = {k: v.to("cuda") for k, v in inputs.items()}
+            else:
+                inputs = {k: v.to("cpu") for k, v in inputs.items()}
             
-            # Generate with natural conversation parameters
+            # Generate with device-aware settings
             with torch.no_grad():
                 outputs = self.model.generate(
                     **inputs,
                     max_new_tokens=max_tokens,
-                    temperature=0.7,  # Higher for more natural responses
+                    temperature=0.7,
                     top_p=0.9,
                     top_k=50,
                     do_sample=True,
                     pad_token_id=self.tokenizer.eos_token_id,
                     repetition_penalty=1.1,
                     length_penalty=1.0,
+                    # Add device-specific optimizations
+                    no_repeat_ngram_size=3 if str(self.device) == "cpu" else None,
                 )
             
             # Decode and clean
@@ -325,7 +378,7 @@ Be friendly, professional, and helpful. Use examples when appropriate.
                     processing_time=processing_time,
                     tokens_per_second=metrics.tokens_per_second,
                     memory_usage_mb=metrics.memory_usage_mb,
-                    gpu_usage_percent=metrics.gpu_usage_percent
+                    usage_percent=metrics.usage_percent
                 )
             
             # Generate natural response
@@ -352,7 +405,7 @@ Be friendly, professional, and helpful. Use examples when appropriate.
                 processing_time=metrics.processing_time,
                 tokens_per_second=metrics.tokens_per_second,
                 memory_usage_mb=metrics.memory_usage_mb,
-                gpu_usage_percent=metrics.gpu_usage_percent
+                usage_percent=metrics.usage_percent
             )
         
         except Exception as e:
@@ -380,7 +433,7 @@ Be friendly, professional, and helpful. Use examples when appropriate.
                 processing_time=metrics.processing_time,
                 tokens_per_second=metrics.tokens_per_second,
                 memory_usage_mb=metrics.memory_usage_mb,
-                gpu_usage_percent=metrics.gpu_usage_percent,
+                usage_percent=metrics.usage_percent,
                 error=str(e)
             )
 
@@ -390,9 +443,9 @@ Be friendly, professional, and helpful. Use examples when appropriate.
 # Singleton instance
 _llm_service_instance = None
 
-def get_llm_service() -> ERPLLMService:
+def get_llm_service(use_cuda=False) -> ERPLLMService:
     """Get or create LLM service instance"""
     global _llm_service_instance
     if _llm_service_instance is None:
-        _llm_service_instance = ERPLLMService()
+        _llm_service_instance = ERPLLMService(use_cuda=use_cuda)
     return _llm_service_instance
